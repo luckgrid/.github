@@ -10,17 +10,51 @@ Comments record events and evidence, not a second current-state register.
 Use non-closing references unless the owning workflow explicitly permits
 automatic closure. A suggestion is not authority to edit or land.
 
+## Work claim
+
+Portable attempt / lease marker for multi-worker sessions. Paste as an
+ordinary comment (HTML comment line, then one line of prose). Not a native
+GitHub form. Fill every field; omit nothing required by the shared protocol.
+
+```markdown
+<!-- work-claim v0 work=<owner>/<repo>#<n> lens=<review|security|write|restack|land> head=<sha7> worker=<role>@<harness> attempt=att_<uuidv7> token=<n> state=<claimed|working|candidate|abandoned> until=<UTC> -->
+One-line prose: what this attempt covers and who holds the lease.
+```
+
+Required fields: `work`, `lens`, `head`, `worker`, `attempt`, `token`,
+`state`, `until`. Set `token` to one plus the highest prior claim on the
+same work and lens. Move `state` as the attempt progresses. A newer claim
+on the same work and lens supersedes an older one.
+
+## Work receipt
+
+Portable run marker for one operation. Paste as an ordinary comment (HTML
+comment line, then one line of prose). Not a native GitHub form. Record
+success only after provider read-back.
+
+```markdown
+<!-- work-receipt v0 work=<owner>/<repo>#<n> attempt=att_<uuidv7> run=run_<uuidv7> op=<review|fix|restack|ready|land|close|comment> phase=<planned|authorized|attempted|confirmed|verified> outcome=<succeeded|failed|refused|cancelled|interrupted> head=<sha7> result=<short> evidence=<url> -->
+One-line prose: phase reached, outcome, and how to recheck (name a delta range when useful).
+```
+
+Required fields: `work`, `attempt`, `run`, `op`, `phase`, `outcome`,
+`head`, `result`, `evidence`. Prefer linking the evidence URL to the
+head-pinned review or the commit that produced the new head.
+
 ## Review and recheck
 
 ```markdown
 ## Review — independent
 
+- Lens: review | security
+- Exact head:
+- Range reviewed: `<base>..<head>` (or prior-reviewed..<head> for a delta)
+- Independence: I did not author this range
 - Ref:
 - Role / harness:
 - Base:
-- Head:
 - Scope:
-- Verdict:
+- Verdict: clean at this head | needs changes | blocked on <owner decision>
 
 ### Findings
 

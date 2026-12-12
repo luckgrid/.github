@@ -4,11 +4,19 @@
 
 ## Human next
 
-<!-- none, or decision/action, question, blocks; decisions need options and a recommendation. -->
+- Kind: none | decision | action
+- Question:
+- Options:
+- Recommendation:
+- Blocks:
 
 ## Agent next
 
-<!-- none, or kickoff, scope, acceptance, inputs and start condition. -->
+- Kickoff:
+- Scope:
+- Acceptance:
+- Inputs:
+- Starts when:
 
 ## Goal
 
@@ -58,3 +66,4 @@
 ## Checks
 
 <!-- Optional generated check receipts; do not duplicate Verification or claim unverified results. -->
+<!-- Optional trial trailer beside Goal / Workbench trailers: Next-Actor: owner | agent | none -->

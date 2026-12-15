@@ -19,7 +19,8 @@ Exact head: `<full sha>`. Scope: full PR | delta `<old sha7>..<new sha7>`.
 | --- | --- | --- | --- |
 | R1-01 | High | `path/to/file:42` | What's wrong, and what would close it. |
 
-Ran: <checks and negative cases, with results>.
+Read: <files or delta read statically>.
+Ran: <checks and negative cases, with results>, or "none".
 Couldn't run: <checks, and why>.
 
 Next: <one line from the handoff list>
@@ -28,7 +29,8 @@ Next: <one line from the handoff list>
 When nothing is at Medium or above, replace the table with "No finding at
 Medium or above." Keep finding IDs stable across rechecks, and name the
 previous head when reviewing a delta. The reviewer must not have written
-the head's last change.
+the head's last change. Say which findings come from reading the code and
+which from checks that were actually run.
 
 ## Handoff
 
@@ -36,18 +38,20 @@ Every comment that hands work on ends with exactly one `Next:` line, as
 its last line, naming the next actor at the exact head:
 
 - `Next: R — review at <sha7>`
-- `Next: R — fix <finding IDs> at <sha7>`
 - `Next: M — fix <finding IDs> at <sha7>`
-- `Next: M — verify fix at <sha7>`
 - `Next: M — merge at <sha7>`
 - `Next: owner — <one decision>`
 - `Next: none — merged <sha7>`
 - `Next: none — closed`
 
-`R` is the reviewer, `M` is the session that manages the queue and merges,
-and `owner` is the repository owner. Each actor acts only on pull requests
-whose latest `Next:` line names it at the current head. A new push makes an
-older `Next:` line stale.
+`R` reviews. `M` fixes findings, runs the native checks and merges.
+`owner` is the repository owner. After a fix, `M` hands the pull request
+back with `Next: R — review at <sha7>`.
+
+The latest comment containing a `Next:` line is authoritative. Each actor
+acts only on pull requests whose latest `Next:` line names it at the
+current head, and a new push makes an older `Next:` line stale. Put any
+generated attribution before the `Next:` line, never after it.
 
 ## Merge
 

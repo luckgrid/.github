@@ -16,6 +16,6 @@
 
 ## Refs
 
-<!-- Non-closing references only, for example "Refs: LUC-n". Avoid "Closes" or "Fixes". -->
+<!-- Non-closing references only, for example "Refs: <tracker key>". Avoid "Closes" or "Fixes". -->
 
 - Refs:

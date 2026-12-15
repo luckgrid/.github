@@ -1,169 +1,83 @@
 # Pull request comment profiles
 
-Portable authoring examples for people and tools. These are not native
-GitHub comment forms, execution permissions or a replacement for a
-repository's review contract. Use the repository's applicable fields and
-omit private references, secrets and machine-specific data.
+Three comment shapes for reviewing, handing off and merging a pull
+request. They're ordinary comments, not GitHub forms or permissions.
+Post one comment per action. Keep private references, secrets, hostnames
+and account identifiers out of every comment.
 
-Keep current Human next and Agent next in the PR description, once each.
-Comments record events and evidence, not a second current-state register.
-Use non-closing references unless the owning workflow explicitly permits
-automatic closure. A suggestion is not authority to edit or land.
+The comments are the record. The pull request description holds what the
+change is and how it was verified, not whose turn it is.
 
-## Work claim
-
-Portable attempt / lease marker for multi-worker sessions. Paste as an
-ordinary comment (HTML comment line, then one line of prose). Not a native
-GitHub form. Fill every field; omit nothing required by the shared protocol.
+## Review
 
 ```markdown
-<!-- work-claim v0 work=<owner>/<repo>#<n> lens=<review|security|write|restack|land> head=<sha7> worker=<role>@<harness> attempt=att_<uuidv7> token=<n> state=<claimed|working|candidate|abandoned> until=<UTC> -->
-One-line prose: what this attempt covers and who holds the lease.
-```
+Review · <provider> · <model>
 
-Required fields: `work`, `lens`, `head`, `worker`, `attempt`, `token`,
-`state`, `until`. Set `token` to one plus the highest prior claim on the
-same work and lens. Move `state` as the attempt progresses. A newer claim
-on the same work and lens supersedes an older one.
-
-## Work receipt
-
-Portable run marker for one operation. Paste as an ordinary comment (HTML
-comment line, then one line of prose). Not a native GitHub form. Record
-success only after provider read-back.
-
-```markdown
-<!-- work-receipt v0 work=<owner>/<repo>#<n> attempt=att_<uuidv7> run=run_<uuidv7> op=<review|fix|restack|ready|land|close|comment> phase=<planned|authorized|attempted|confirmed|verified> outcome=<succeeded|failed|refused|cancelled|interrupted> head=<sha7> result=<short> evidence=<url> -->
-One-line prose: phase reached, outcome, and how to recheck (name a delta range when useful).
-```
-
-Required fields: `work`, `attempt`, `run`, `op`, `phase`, `outcome`,
-`head`, `result`, `evidence`. Prefer linking the evidence URL to the
-head-pinned review or the commit that produced the new head.
-
-## Review and recheck
-
-```markdown
-## Review — independent
-
-- Lens: review | security
-- Exact head:
-- Range reviewed: `<base>..<head>` (or prior-reviewed..<head> for a delta)
-- Independence: I did not author this range
-- Ref:
-- Role / harness:
-- Base:
-- Scope:
-- Verdict: clean at this head | needs changes | blocked on <owner decision>
-
-### Findings
+Exact head: `<full sha>`. Scope: full PR | delta `<old sha7>..<new sha7>`.
 
 | ID | Severity | Location | Finding and acceptance |
 | --- | --- | --- | --- |
-| | | | |
+| R1-01 | High | `path/to/file:42` | What's wrong, and what would close it. |
 
-### Verification
+Ran: <checks and negative cases, with results>.
+Couldn't run: <checks, and why>.
 
-- Checks and evidence:
-- Not verified:
-
-### Next
-
-- Required remediation or owner action:
+Next: <one line from the handoff list>
 ```
 
-For a recheck, name the prior review, previous head, successor head and
-delta scope. Preserve existing finding IDs and severity vocabulary.
-Use inline review comments or suggestions for local findings and one
-review submission for the overall verdict. Anchor to the exact reviewed
-revision. If the review API is unavailable, report the limitation and use
-a head-pinned ordinary comment only when authorized; do not imply approval.
+When nothing is at Medium or above, replace the table with "No finding at
+Medium or above." Keep finding IDs stable across rechecks, and name the
+previous head when reviewing a delta. The reviewer must not have written
+the head's last change.
 
-## Remediation
+## Handoff
+
+Every comment that hands work on ends with exactly one `Next:` line, as
+its last line, naming the next actor at the exact head:
+
+- `Next: R — review at <sha7>`
+- `Next: R — fix <finding IDs> at <sha7>`
+- `Next: M — fix <finding IDs> at <sha7>`
+- `Next: M — verify fix at <sha7>`
+- `Next: M — merge at <sha7>`
+- `Next: owner — <one decision>`
+- `Next: none — merged <sha7>`
+- `Next: none — closed`
+
+`R` is the reviewer, `M` is the session that manages the queue and merges,
+and `owner` is the repository owner. Each actor acts only on pull requests
+whose latest `Next:` line names it at the current head. A new push makes an
+older `Next:` line stale.
+
+## Merge
+
+Post an intent comment before merging and an outcome comment after. Each
+starts with a `work-receipt v0` marker.
+
+Intent:
 
 ```markdown
-## Remediation — round N
+<!-- work-receipt v0 work=<owner>/<repo>#<n> op=land phase=intent head=<sha7> base=<sha7> method=squash -->
+Merge intent at exact head `<full sha>`: the clean review, the checks run
+at this head, the base tip, and the expected tree.
 
-- Ref:
-- Review:
-- Previous head:
-- Current head:
-- Role / harness:
-
-| Finding | Disposition | Commit | Evidence |
-| --- | --- | --- | --- |
-| | | | |
-
-### Verification
-
-- Checks and evidence:
-- Not verified:
-
-### Next
-
-- Independent recheck or unresolved owner decision:
+Next: M — merge at <sha7>
 ```
 
-Use the owning review contract's dispositions. Explain any declined or
-deferred finding. Do not resolve another reviewer's finding by assertion.
-
-## Handoff and progress
+Outcome:
 
 ```markdown
-## Handoff — <outcome>
+<!-- work-receipt v0 work=<owner>/<repo>#<n> op=land phase=verified outcome=succeeded head=<sha7> result=merged-<sha7> evidence=<commit url> -->
+Merge read-back:
+- Parent: one, equal to the recorded base tip.
+- Tree: matches the expected merge of the head into the base.
+- History: the merge commit is on the base branch's first-parent history.
+- Branch: the head branch is gone.
 
-- Ref:
-- Role / harness:
-- Recipient:
-- Base / head:
-- Scope:
-- Completed:
-- Remaining:
-- Checks / evidence:
-- Recovery or blockers:
-- Human next:
-- Agent next:
+Next: none — merged <sha7>
 ```
 
-A progress update uses the same fields, with only material changes. The
-receiving worker revalidates all refs and permissions before mutation.
-
-## Audit, maintenance, operations and closeout
-
-```markdown
-## Operation — <outcome>
-
-- Profile: audit | maintenance | operations | closeout
-- Ref:
-- Role / harness:
-- Target / revision:
-- Authority:
-- Observed:
-- Actions (or none):
-- Verification / evidence:
-- Not verified:
-- Recovery / remaining gaps:
-- Human next:
-- Agent next:
-```
-
-An audit is read-only unless a separate authorized scope admits changes.
-An operations receipt distinguishes attempted, applied and verified
-effects. A completed comment may have both next fields set to none.
-
-## Decision and question
-
-```markdown
-## Decision or question — <topic>
-
-- Ref:
-- Owning record:
-- Evidence:
-- Question or recorded decision:
-- Options (for a decision request):
-- Recommendation (for a decision request):
-- Blocks:
-```
-
-Record enduring decisions in their owning source and link them here.
-Do not copy private records into public repositories.
+Merge with the head pinned to the full SHA, for example
+`gh pr merge --squash --match-head-commit <full sha>`. If a read-back check
+fails, record `outcome=failed` with the check that failed, and hand the
+pull request to the owner.
